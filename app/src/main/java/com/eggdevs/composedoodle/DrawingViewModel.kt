@@ -2,13 +2,14 @@ package com.eggdevs.composedoodle
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import com.eggdevs.composedoodle.ui.theme.*
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DrawingState(
-    val selectedColor: Color = Color.Black,
+    val selectedColor: Color = DrawingColorBlack,
     val currentPath: PathData? = null,
     val paths: List<PathData> = emptyList()
 )
@@ -20,14 +21,14 @@ data class PathData(
 )
 
 val allColors = listOf(
-    Color.Black,
-    Color.White,
-    Color.Red,
-    Color.Blue,
-    Color.Green,
-    Color.Yellow,
-    Color.Magenta,
-    Color.Cyan
+    DrawingColorBlack,
+    DrawingColorWhite,
+    DrawingColorRed,
+    DrawingColorBlue,
+    DrawingColorGreen,
+    DrawingColorYellow,
+    DrawingColorMagenta,
+    DrawingColorCyan
 )
 
 sealed interface DrawingAction {

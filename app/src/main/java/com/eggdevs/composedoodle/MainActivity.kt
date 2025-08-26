@@ -8,8 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,37 +28,73 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            ComposeDoodleTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    val viewModel = viewModel<DrawingViewModel>()
-                    val state by viewModel.state.collectAsStateWithLifecycle()
+            val drawingViewModel = viewModel<DrawingViewModel>()
+            val drawingState by drawingViewModel.state.collectAsStateWithLifecycle()
+            
+            val themeViewModel = viewModel<ThemeViewModel>()
+            val themeState by themeViewModel.state.collectAsStateWithLifecycle()
+            
+            val snackbarHostState = remember { SnackbarHostState() }
 
+            ComposeDoodleTheme(
+                darkTheme = themeState.isDarkTheme,
+                dynamicColor = themeState.isDynamicColorEnabled
+            ) {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    snackbarHost = { SnackbarHost(snackbarHostState) }
+                ) { innerPadding ->
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        // Theme toggle
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            ThemeToggle(
+                                modifier = Modifier.padding(16.dp),
+                                isDarkTheme = themeState.isDarkTheme,
+                                isDynamicColorEnabled = themeState.isDynamicColorEnabled,
+                                onToggleDarkMode = {
+                                    themeViewModel.onAction(ThemeAction.ToggleDarkMode)
+                                },
+                                onToggleDynamicColor = {
+                                    themeViewModel.onAction(ThemeAction.ToggleDynamicColor)
+                                }
+                            )
+                        }
+
+                        // Drawing canvas
                         DrawingCanvas(
-                            paths = state.paths,
-                            currentPath = state.currentPath,
-                            onAction = viewModel::onAction,
+                            paths = drawingState.paths,
+                            currentPath = drawingState.currentPath,
+                            onAction = drawingViewModel::onAction,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f)
                         )
 
+                        // Canvas controls
                         CanvasControls(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(16.dp),
-                            selectedColor = state.selectedColor,
+                            selectedColor = drawingState.selectedColor,
                             colors = allColors,
                             onSelectColor = {
-                                viewModel.onAction(DrawingAction.OnSelectColor(it))
+                                drawingViewModel.onAction(DrawingAction.OnSelectColor(it))
                             },
                             onClearCanvas = {
-                                viewModel.onAction(DrawingAction.OnClearCanvasClick)
+                                drawingViewModel.onAction(DrawingAction.OnClearCanvasClick)
                             }
                         )
                     }
