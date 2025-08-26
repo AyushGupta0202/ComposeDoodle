@@ -86,8 +86,7 @@ class MainActivity : ComponentActivity() {
                         // Canvas controls
                         CanvasControls(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
+                                .fillMaxWidth(),
                             selectedColor = drawingState.selectedColor,
                             colors = allColors,
                             onSelectColor = {
