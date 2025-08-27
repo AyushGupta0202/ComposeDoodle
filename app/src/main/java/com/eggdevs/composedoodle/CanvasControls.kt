@@ -95,31 +95,60 @@ private fun ColorSelector(
     isSelected: Boolean,
     onSelectColor: (Color) -> Unit
 ) {
+    // Common container that's always the same size to ensure alignment
     Box(
-        modifier = Modifier
-            .shadow(
-                elevation = if (isSelected) 8.dp else 2.dp,
-                shape = CircleShape
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(75.dp)
+    ) {
+        if (isSelected) {
+            // Outer contrasting circle
+            Box(
+                modifier = Modifier
+                    .size(75.dp)
+                    .background(calculateContrastColor(color), CircleShape)
             )
-            .graphicsLayer {
-                val scale = if (isSelected) 1.2f else 1f
-                scaleX = scale
-                scaleY = scale
-            }
-            .size(50.dp)
-            .clip(CircleShape)
-            .background(color)
-            .border(
-                width = 2.dp,
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    Color.Transparent
-                },
-                shape = CircleShape
+            
+            // Main color circle
+            Box(
+                modifier = Modifier
+                    .size(65.dp)
+                    .shadow(8.dp, CircleShape)
+                    .background(color, CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                    .clickable { onSelectColor(color) }
             )
-            .clickable {
-                onSelectColor(color)
-            }
-    )
+            
+            // Inner indicator dot
+            Box(
+                modifier = Modifier
+                    .size(15.dp)
+                    .border(2.dp, calculateContrastColor(color), CircleShape)
+            )
+        } else {
+            // Simple non-selected color circle
+            Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .shadow(2.dp, CircleShape)
+                    .background(color, CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(0.5f), CircleShape)
+                    .clickable { onSelectColor(color) }
+            )
+        }
+    }
+}
+
+/**
+ * Calculate a contrasting color for the given color
+ */
+private fun calculateContrastColor(color: Color): Color {
+    val red = color.red
+    val green = color.green
+    val blue = color.blue
+    
+    // Simple weighted RGB to determine brightness (from YIQ color space)
+    val brightness = (red * 299 + green * 587 + blue * 114) / 1000
+    
+    // Use white for dark colors, black for light colors
+    return if (brightness < 0.5f) Color.White.copy(alpha = 0.8f) else Color.Black.copy(alpha = 0.5f)
 }
