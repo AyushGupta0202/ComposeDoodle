@@ -51,7 +51,7 @@ fun ColumnScope.CanvasControls(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             content = {
                 items(
                     items = colors,
@@ -93,36 +93,28 @@ fun ColumnScope.CanvasControls(
 private fun ColorSelector(
     color: Color,
     isSelected: Boolean,
-    onSelectColor: (Color) -> Unit
+    onSelectColor: (Color) -> Unit = {}
 ) {
     // Common container that's always the same size to ensure alignment
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.size(75.dp)
+        modifier = Modifier.size(70.dp)
     ) {
         if (isSelected) {
             // Outer contrasting circle
             Box(
                 modifier = Modifier
-                    .size(75.dp)
+                    .size(70.dp)
                     .background(calculateContrastColor(color), CircleShape)
             )
             
             // Main color circle
             Box(
                 modifier = Modifier
-                    .size(65.dp)
+                    .size(60.dp)
                     .shadow(8.dp, CircleShape)
                     .background(color, CircleShape)
-                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
                     .clickable { onSelectColor(color) }
-            )
-            
-            // Inner indicator dot
-            Box(
-                modifier = Modifier
-                    .size(15.dp)
-                    .border(2.dp, calculateContrastColor(color), CircleShape)
             )
         } else {
             // Simple non-selected color circle
